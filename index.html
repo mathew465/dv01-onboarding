@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>dv01 Onboarding Assistant – Billy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --border: #e8e8e4;
+    --border-strong: #d0d0c8;
+    --text: #1a1a18;
+    --text-secondary: #6b6b65;
+    --text-tertiary: #9b9b94;
+    --accent: #1a6ef5;
+    --accent-bg: #eef3ff;
+    --note-bg: #fffbeb;
+    --note-border: #f5c842;
+    --tpl-bg: #f0f7f0;
+    --tpl-border: #b8ddb8;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 20px rgba(0,0,0,0.05);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #app { display: flex; flex-direction: column; width: 100%; max-width: 740px; height: 92vh; min-height: 520px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+  #header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .header-left { display: flex; align-items: center; gap: 11px; }
+  .h-avatar { width: 36px; height: 36px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .h-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .h-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 1px; }
+  .h-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; background: #e8f5e9; color: #2e7d32; border-radius: 99px; border: 1px solid #c8e6c9; }
+  #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  #messages::-webkit-scrollbar { width: 4px; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .bubble { max-width: 84%; padding: 13px 16px; font-size: 14px; line-height: 1.65; border-radius: 4px 14px 14px 14px; color: var(--text); border: 1px solid var(--border); background: var(--bg); }
+  .msg.user .bubble { background: var(--accent); color: #fff; border-color: var(--accent); border-radius: 14px 4px 14px 14px; }
+  .steps { list-style: none; padding: 0; margin: 10px 0 4px; }
+  .steps li { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 10px; }
+  .n { min-width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .t { font-size: 14px; line-height: 1.6; color: var(--text); }
+  .t strong { font-weight: 600; }
+  .t a { color: var(--accent); text-decoration: none; font-size: 13px; }
+  .t a:hover { text-decoration: underline; }
+  .note { margin-top: 10px; padding: 10px 13px; background: var(--note-bg); border-left: 3px solid var(--note-border); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 13px; color: #7a6000; line-height: 1.55; }
+  .tpl { margin-top: 10px; padding: 12px 15px; background: var(--tpl-bg); border: 1px solid var(--tpl-border); border-radius: var(--radius-sm); font-size: 13px; color: #2d5a2d; line-height: 1.75; }
+  .tpl-label { font-size: 10px; font-weight: 700; color: #1a7a4a; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .intro-text { margin-bottom: 8px; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .chip { font-size: 12px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border-strong); color: var(--text-secondary); background: var(--surface); cursor: pointer; transition: all 0.15s; }
+  .chip:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  #footer { padding: 13px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: var(--surface); flex-shrink: 0; }
+  #inp { flex: 1; padding: 10px 14px; font-size: 14px; font-family: 'DM Sans', sans-serif; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); outline: none; color: var(--text); background: var(--bg); transition: border-color 0.15s; }
+  #inp:focus { border-color: var(--accent); background: #fff; }
+  #sendbtn { padding: 10px 18px; font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif; border-radius: var(--radius-sm); border: none; background: var(--accent); color: #fff; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+  #sendbtn:hover { background: #1457cc; }
+  #sendbtn:disabled { background: #aaa; cursor: not-allowed; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-tertiary); animation: blink 1.2s infinite; display: inline-block; margin: 0 2px; }
+  .dot:nth-child(2) { animation-delay: .2s; }
+  .dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="header-left">
+      <div class="h-avatar">dv</div>
+      <div>
+        <div class="h-name">dv01 Onboarding Assistant</div>
+        <div class="h-sub">Ask me anything from your onboarding docs, Billy 👋</div>
+      </div>
+    </div>
+    <span class="h-badge">● Matt Projects</span>
+  </div>
+  <div id="messages">
+    <div class="msg">
+      <div class="bubble">
+        Hey Billy! Welcome to dv01. I'm loaded up with everything from your onboarding guide — Salesforce, Admin Dash, AM workflows, Invoicing, demo scripts, and quick links. Ask me anything!
+        <div class="chips">
+          <span class="chip" onclick="askq(this)">How do I set up a new user?</span>
+          <span class="chip" onclick="askq(this)">How do I run a monthly renewal?</span>
+          <span class="chip" onclick="askq(this)">Walk me through a Tape Cracker demo</span>
+          <span class="chip" onclick="askq(this)">How do I log a call in Salesforce?</span>
+          <span class="chip" onclick="askq(this)">What can you help me with?</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="footer">
+    <input id="inp" type="text" placeholder="Ask anything from your onboarding docs..." onkeydown="if(event.key==='Enter')send()"/>
+    <button id="sendbtn" onclick="send()">Send →</button>
+  </div>
+</div>
+<script>
+const DOCS = `
+=== AM BEST PRACTICES ===
+
+## Adding a New User
+1. Go to the dv01 User Directory: https://dv01-shell.dv01app.com/user-directory/users
+2. Click "Invite User."
+3. Under Name, select the appropriate organization. Do the same for Default Organization. (Not sure? Slack Jose or Raf.)
+4. Enter the client's First Name, Last Name, and Email.
+5. Hit send — the client will receive an invite email.
+6. Send the client a follow-up email using the template below.
+Note: Match the Org Type to the requester's Org Type — check in Admin Dashboard under their organization settings.
+Email template: Hi [Client Name],\nI have now provided you with access to the dv01 platform. You should receive a separate invite email shortly — if not, check your Spam folder. Once logged in, don't hesitate to reach out with questions. We're happy to schedule a walkthrough at your convenience.\nThanks, [Your Name]\nRemember to attach the New User Orientation Doc.
+
+## Deleting User Access
+1. Go to the User Directory: https://user-directory.dv01app.com/
+2. Click "User" in the menu.
+3. Search for the client's name.
+4. Check the box next to their name.
+5. Click "Terminate," then confirm by clicking "Terminate" again.
+
+## Verify Client Dataset Access
+1. Open this Google Sheet: https://docs.google.com/spreadsheets/d/1EJnQEl3g3_620QEuDAPn4NxNfu8taD_sZkqi2b_zDZs/edit
+2. Search for the client's organization name in the top-right search bar.
+3. Go to the "Refresh Data" tab.
+4. Click the blue "Refresh" button at the bottom left.
+5. Go back to the Reports tab, download as PDF, and share with the Account Manager.
+
+## Jefferies Weekly Login Report (Every Monday)
+1. Open the report: https://metabase.dv01.cloud/question/852-jefferies-user-last-login
+2. Refresh to get the latest data.
+3. Update the Jefferies Excel spreadsheet with new Last Login dates.
+4. Reply to the email thread "REMINDER FROM ACCESS & IDENTITY MANAGEMENT (AIM) -- DV0" with the updated spreadsheet attached.
+5. Update the date in the file name before sending.
+6. Confirm completion at morning standup.
+
+## Fitch/dv01 Entity Data Request
+1. Fill in client details (Name, Address, Country) in the provided spreadsheet.
+2. Email Alejandro Cruz Baqueiro at Fitch (alejandro.cruzbaqueiro@thefitchgroup.com) with the spreadsheet, requesting entity and ultimate parent data.
+3. Once Fitch responds, add the info to the DV01 Parent-Contract Entity Names and IDs Total Client List spreadsheet.
+4. Enter the info on the parent account in Salesforce.
+
+## Enabling DealStudio Access
+1. Log into UserDirectory: https://user-directory.dv01app.com/users
+2. Search for the user by email.
+3. Click the user's name in the Name column.
+4. In the Roles section, search for "Structuring Tool User" and select it.
+5. Click "Save Roles."
+Note: Confirm a sample deal is already uploaded in DealStudio. Share the DealStudio New User documentation with the client.
+
+## Snowflake Access (DataDirect)
+1. Request the client's Account Identifier (e.g., myorg-account123) and Cloud Region (e.g., AWS us-east-1).
+2. Create a Jira ticket: https://dv01inc.atlassian.net/jira/software/c/projects/DD/boards/102 — Space: Data Direct, Work Type: Task, Summary: "Data Direct Access for [Client Name] via Snowflake," Description: Account Identifier, Org ID, Cloud Region.
+3. Post the Jira link in #domain_data_direct on Slack and tag the Data Direct team.
+4. Once provisioned, get the official DATA_SHARE_NAME from the team.
+5. Send the client a confirmation email with Snowflake setup instructions.
+
+=== ADMIN DASH BEST PRACTICES ===
+
+## Grant Dataset Access to an Organization
+1. Go to Admin Dashboard: https://admindash.dv01app.com/admin-ui
+2. Click the "Organizations" tab.
+3. Search for the organization by name.
+4. Click "View/Edit" next to the correct Org.
+5. Scroll down to "Add Dataset Group."
+6. Click "+ New" under the right tab: Portfolio (dataset-level), Bond (bond-level), or Platform (platform-level).
+7. Select the appropriate datasets or platforms.
+8. Click "Add Selected Dataset Groups" to save.
+Note: Confirm you have the right Org — some companies have multiple entries (e.g., Goldman Sachs – Public vs. Private).
+
+## Enabling TapeCracker Access
+1. Log into AdminDash: https://admindash.dv01app.com/admin-ui
+2. Go to Organizations, find the client, click View/Edit.
+3. Scroll to the Flags section at the bottom and click the link labeled "this."
+4. In the Feature Flags table, copy the flag name: tapeCrackerEnabled
+5. Back in the Flags section, paste tapeCrackerEnabled in the Name field.
+6. In the Value field, enter today's date to activate access.
+
+=== SALESFORCE BEST PRACTICES ===
+
+## Adding Products to an Opportunity
+1. Go to Salesforce: https://dv01.lightning.force.com/lightning/page/home
+2. Search for the client and click "Opportunities and Contacts."
+3. Select the active opportunity in the "Renewal: Diagnose and Engage" stage.
+4. Click the dropdown next to "Products" and select "Add Product."
+5. Check the box for each product to add.
+6. Enter sales prices — reference the most recent order form's "Products and Services Details" section.
+7. Click Save.
+
+## Updating Product Pricing for Downsells
+1. In Salesforce, locate the client's account.
+2. Navigate to the "Closed Won" opportunity for the current year.
+3. Open the Products section from the left panel.
+4. Click the dropdown next to the impacted product and click "Edit."
+5. Update the Sales Price to the new price. Enter the original price in Prior Price. Save.
+
+## Downsell Opportunities (In-Term Adjustments – CF and PS)
+1. Log into Salesforce, navigate to Opportunities and Contracts.
+2. Click "New" and select "Renewal/Existing Product Revenue Change."
+3. Set Opportunity Title format: Client Name / Product / PS or CF / Year
+4. Set Stage to "Closed Lost." Select the appropriate Lost Reason.
+5. Add the relevant products — Sales Price and Prior Price remain unchanged. Click Save.
+
+## Creating a Contract in Salesforce
+1. Search for the client, go to "Contracts," click "New."
+2. Get the latest MSA from #followthemoney or #legalcontracts on Slack.
+3. Set Status: Draft. MSA Type: Legacy (pre-2023), 2023 New (2023+), or Client Paper (non-dv01 docs).
+4. Check Auto Renew in the MSA "Term and Termination" section. Set Renewal Cancel Notice Period: 30 days, Price Increase Notice: 60 days.
+5. Under "Proprietary Rights > Customer Rights" in the MSA, confirm Logo Usage Rights and set "Able to Use Logo."
+6. Use the latest Order Form for Start Date and End Date. Set Contract Term to 12 months.
+
+## Client Product Section Overview
+Always reference the most recent Order Form and MSA. Key fields: Products Subscribed To (check all applicable, MS Type is typically Standard), Payment Info (billing method, schedule — confirm via Invoicing App), Product History and Ops (previously trialed products by name and year), Market Analytics (DD Access type), Credit Facilities CF $M-1, Portfolio Surveillance PS $M-1, LDA and Private Credit monthly fees, One-Time Fees format: Year / Product Name / Fee Type / Price.
+
+## Log a Call in Salesforce
+1. Search for the client in Salesforce.
+2. On the Account Overview page, find the green phonebook icon on the left. Hover and click "Log a Call."
+3. Fill in Subject: "Call [Client Name]/dv01 – [Brief Description]" (e.g., "Call RBC/dv01 – Billy Intro").
+4. Select the primary contact under Name.
+5. Set Meeting Channel (e.g., "Online Meeting" for Zoom) and Meeting Purpose from the dropdowns.
+6. Add Comments, Products Discussed, Product Enhancement Interests, and Product Feedback.
+
+## Creating a New Contact in Salesforce
+1. Go to the Contacts tab and click "New."
+2. Fill in First Name, Last Name, Email, and any other details.
+3. Under Account Name, select the correct child account (not the parent).
+4. Add any additional context.
+
+## Creating Parent/Child Accounts in Salesforce
+Step 1 - Child Account: Search for the account. Convert to Child Contract Account by updating the Record Type ID. Set Status: Customer, Account Name: Contract Entity Name, FactSet ID, MDM ID, Client Health: Green, Shipping and Billing Address from the Order Form. Save and reassign Owner ID.
+Step 2 - Parent Account: Create New Account. Enter Parent Company Name, Status: Ultimate Parent (UP), Description (from spreadsheet Comment column), FactSet ID, MDM ID, Shipping Address. Save.
+Step 3 - Link: Return to the Child Account, enter the Parent Account Name to link. Add info to the DV01 Parent-Contract Entity Names spreadsheet.
+Tip: If Parent and Child share the same name, append "(UP)" to the Parent Account name.
+
+## Lost Client Off-boarding
+1. In Salesforce, find the Child Account. Change Status to "Lost Customer." Update Account Owner to a Sales colleague (confirm with Sales first).
+2. Under Account Details, complete all fields in the Lost Client Section.
+3. Under Products tab: uncheck all Products Subscribed To. Complete Products Subscribed Previously.
+4. Confirm the latest opportunity is "Closed Lost."
+5. Revoke access by product: MS: AdminDash > search org > View/Edit > MS Subscription Status > Revoke Access. DD: Post in #domain-data-direct Slack asking DD team to cancel. PS/CF: AdminDash > org > View/Edit > Dataset Groups > find all "Is Owner" checked rows > within each dataset > Organizations > delete all associated orgs.
+
+## Create a Cross-Sell Opportunity
+1. Open client Account > Opportunities and Contracts > New > "New Business – Cross Sell."
+2. Opportunity Name: Client Name / Product / Upsell Opp
+3. Stage: Qualification. Close Date: last day of current quarter.
+4. Kickoff Start Date: first day of next quarter.
+5. Contract End Date: last day of same quarter in the following year.
+6. Add Products — Sales Price = $0.
+Note: Update Stage as you progress. Push all dates out if the timeline slips.
+
+## Uploading Initial LDA Transactions
+Two opportunities required for new LDA clients. Step 1 - Transaction Opportunity: Name: [Client Name] | [Deal Name], Type: New Business Logo, Close Date: transaction signed date, Kick-Off Date: distribution date ~30-45 days post-close, End Date: 1 year after Kick-Off, LDA Billing Effective Start Date = Kick-Off Date. Step 2 - Partnership Opportunity: Close Date same as or after Transaction Opp, LDA Sales Price = estimated additional deal revenue only (not initial deal), add line description documenting assumptions. Step 3 - Subsequent Transactions: Type = New Business Cross-Sell, LDA Price = $0. Step 4 - Renewal: combine realized revenue + future deal volume estimate.
+
+=== INVOICING APP ===
+
+## Existing Business Renewal (Monthly Clients Only)
+1. Go to Invoicing > Recurring Fees: https://invoicing.dv01.cloud/recurring-fees
+2. Search for the client in the Client Name field.
+3. Click on the relevant recurring fee.
+4. In Fee Details (bottom left), click "Copy Recurring Fee."
+5. Update the Valid From and Valid Until dates to match the new order form.
+6. Review all details carefully — product, pricing, frequency, dates.
+7. Click "Create Recurring Fee."
+8. Repeat for each product the client is subscribed to.
+
+=== DEMO SCRIPTS ===
+
+## Tape Cracker Demo Script
+1. Intro yourself: "I'm [Name], your Account Manager at dv01 — here to make sure the platform delivers value across your team."
+2. Ask discovery questions: How are you currently cracking tapes? What asset classes are you working with? What does your workflow look like today?
+3. Product overview: "Tape Cracker is our end-to-end tool for cleansing and standardizing raw loan tapes. You upload your file and the ML software maps your column headers to the dv01 schema — cleaning and standardizing so it's easier to analyze and compare across issuers."
+4. Hand off to Product Specialist: "I'll hand it over to [PS Name] — we keep demos interactive, so jump in anytime."
+5. Wrap up: Thank the client. Let them know you'll follow up with action items.
+
+## Market Surveillance Demo Script
+1. Intro yourself: "I'm [Name], your Account Manager at dv01."
+2. Ask discovery: What asset classes are you primarily working with or evaluating?
+3. dv01 overview (new users only): "dv01 is a data and analytics platform for lending markets — consumer unsecured, mortgages, solar, home improvement, and more — with securitizations, platform datasets, and benchmarks."
+4. MS overview: "Market Surveillance is our front-end tool. Explore loan collateral and performance trends in the web app with full historical datasets and anonymized benchmarks. Unlimited users, access granted per approval."
+5. Hand off to Product Specialist.
+6. Wrap up: Thank client, follow up with action items.
+
+## Common Demo Questions
+Benchmarks: CU Benchmark includes Prosper, LendingClub, Marlette, Avant, SoFi, Upgrade, Upstart. LendingPoint and Achieve coming Q2-Q3 2026.
+Data Updates: Each dataset shows last updated date. Securitization data updates ~25th of each month. Platform data varies. Update calendar available.
+Dataset Access: Most issuers require NDA. dv01 reaches out to the issuer on your behalf.
+MS vs DD: Market Surveillance = front-end web app, unlimited users. Data Direct = back-end daily data feed via SFTP, BigQuery, Snowflake, or AWS, org-level credentials.
+Tape Cracker: ML-powered loan tape cleansing and standardization tool.
+
+=== QUICK LINKS ===
+
+## Data Direct Links
+- Data Direct Ops Dashboard (main): https://data-direct-ops.dv01.cloud/
+- Data Dictionary: https://storage.googleapis.com/dv01-public/data-direct/Data_Dictionary.pdf
+- SFTP Documentation: https://storage.googleapis.com/dv01-public/data-direct/DataDirect_Documentation_SFTP.pdf
+- SQL Documentation: https://storage.googleapis.com/dv01-public/data-direct/DataDirect_Documentation_SQL.pdf
+- Snowflake Documentation: https://storage.googleapis.com/dv01-public/data-direct/DataDirect_Documentation_Snowflake.pdf
+- User Info Dashboard: https://data-direct-ops.dv01.cloud/user_info
+- FAQ: https://dv01.freshdesk.com/support/solutions/articles/42000086117-faq-data-direct
+`;
+
+const SYSTEM = `You are Billy's onboarding assistant at dv01. Billy is a new hire. Answer using ONLY the guide below.
+
+Return ONLY a raw JSON object — no markdown, no backticks, nothing else. Structure:
+{
+  "intro": "optional one-sentence friendly intro",
+  "steps": [{ "text": "step text, **bold** key terms", "link": "https://... only if this step navigates somewhere" }],
+  "note": "optional tip",
+  "template": "optional template, use \\n for line breaks"
+}
+Omit any field that is not needed. Steps: one clear action each. If topic not in guide, say so in intro and return empty steps array.
+
+GUIDE:
+${DOCS}`;
+
+const msgsEl = document.getElementById('messages');
+const inpEl = document.getElementById('inp');
+const btnEl = document.getElementById('sendbtn');
+const history = [];
+
+function bold(t) { return (t||'').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'); }
+
+function renderResponse(data) {
+  let html = '';
+  if (data.intro) html += `<p class="intro-text">${bold(data.intro)}</p>`;
+  if (data.steps && data.steps.length) {
+    html += '<ol class="steps">';
+    data.steps.forEach((s,i) => {
+      let txt = bold(s.text);
+      if (s.link) txt += ` <a href="${s.link}" target="_blank">→ open</a>`;
+      html += `<li><span class="n">${i+1}</span><span class="t">${txt}</span></li>`;
+    });
+    html += '</ol>';
+  }
+  if (data.note) html += `<div class="note">💡 ${bold(data.note)}</div>`;
+  if (data.template) {
+    const tplHtml = bold(data.template).replace(/\\n/g,'<br>').replace(/\n/g,'<br>');
+    html += `<div class="tpl"><div class="tpl-label">Template</div>${tplHtml}</div>`;
+  }
+  return html || `<p>${bold(data.intro||'No response generated.')}</p>`;
+}
+
+function addMsg(role, html) {
+  const d = document.createElement('div');
+  d.className = 'msg' + (role==='user' ? ' user' : '');
+  d.innerHTML = `<div class="bubble">${html}</div>`;
+  msgsEl.appendChild(d);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function addTyping() {
+  const d = document.createElement('div');
+  d.className = 'msg'; d.id = 'typing';
+  d.innerHTML = '<div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+  msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function removeTyping() { const t = document.getElementById('typing'); if(t) t.remove(); }
+function askq(el) { inpEl.value = el.textContent; send(); }
+
+async function send() {
+  const q = inpEl.value.trim(); if (!q) return;
+  inpEl.value = '';
+  addMsg('user', q);
+  history.push({role:'user', content:q});
+  addTyping();
+  btnEl.disabled = true;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1200,
+        system: SYSTEM,
+        messages: history.map(m=>({role:m.role,content:m.content}))
+      })
+    });
+    if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    const raw = data.content?.map(b=>b.text||'').join('')||'{}';
+    const clean = raw.replace(/^```json\s*/i,'').replace(/\s*```$/,'').trim();
+    const parsed = JSON.parse(clean);
+    removeTyping();
+    history.push({role:'assistant', content:raw});
+    addMsg('', renderResponse(parsed));
+  } catch(e) {
+    removeTyping();
+    addMsg('', `<p style="color:#c00;font-size:13px;">Error: ${e.message}</p>`);
+  }
+  btnEl.disabled = false;
+}
+</script>
+</body>
+</html>
